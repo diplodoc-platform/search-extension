@@ -77,6 +77,7 @@ export function search(
     query: string,
     count: number,
     sealed = true,
+    accept?: (ref: string) => boolean,
 ) {
     const parser = new QueryParser(query, new Query((index as FixedIndex).fields));
     const clauses = parser.parse().clauses as FixedClause[];
@@ -91,7 +92,7 @@ export function search(
         const match = strategy();
 
         for (const entry of match) {
-            if (!refs.has(entry.ref)) {
+            if (!refs.has(entry.ref) && (!accept || accept(entry.ref))) {
                 refs.add(entry.ref);
 
                 results.push({

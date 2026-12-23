@@ -44,6 +44,7 @@ let index: Index | null = null;
 let registry: Registry | null = null;
 
 let lastQuery: string | null = null;
+let lastGroup: string | undefined;
 let lastResult: SearchResult[] | null = null;
 
 self.api = {
@@ -55,30 +56,41 @@ self.api = {
         } as WorkerConfig;
     },
 
-    async suggest(query, count) {
+    async suggest(query, count, group?: string) {
         AssertConfig(config);
 
         const [index, registry] = await load();
-        const results = search(config, index, query, count, false);
+        const results = search(config, index, query, count, false, groupFilter(registry, group));
 
-        return format(config, results, registry, short);
+        return format(
+            config,
+            results,
+            registry,
+            short,
+            group ? undefined : config.resources.groups,
+        );
     },
 
-    async search(query, count, page, tags = []) {
+    async search(query, count, page, tags = [], group?: string) {
         AssertConfig(config);
 
         const [index, registry] = await load();
 
+        const accept = groupFilter(registry, group);
         let result: SearchResult[];
 
         if (!query.trim()) {
             result = createRegistryResults(registry);
-        } else if (lastQuery === query && lastResult) {
+            if (accept) {
+                result = result.filter(({ref}) => accept(ref));
+            }
+        } else if (lastQuery === query && lastGroup === group && lastResult) {
             result = lastResult;
         } else {
-            result = search(config, index, query, MAX_COUNT_RESULT, true);
+            result = search(config, index, query, MAX_COUNT_RESULT, true, accept);
 
             lastQuery = query;
+            lastGroup = group;
             lastResult = result;
         }
 
@@ -86,7 +98,13 @@ self.api = {
         const {items, total} = paginateResult(filteredResult, count, page);
 
         return {
-            items: format(config, items, registry, long),
+            items: format(
+                config,
+                items,
+                registry,
+                long,
+                group ? undefined : config.resources.groups,
+            ),
             total,
             tagCounts:
                 !query.trim() || result.length < MAX_COUNT_RESULT
@@ -95,6 +113,11 @@ self.api = {
         };
     },
 } as ISearchWorkerApi;
+
+// Apply the scope inside each strategy, before the result budget is exhausted.
+function groupFilter(registry: Registry, group?: string) {
+    return group ? (ref: string) => registry[ref]?.searchGroup === group : undefined;
+}
 
 async function load(): Promise<[Index, Registry]> {
     AssertConfig(config);

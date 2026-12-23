@@ -12,12 +12,14 @@ export interface WorkerConfig extends ISearchWorkerConfig {
         index: string;
         registry: string;
         language?: string;
+        groups?: {value: string; title: string}[];
     };
 }
 
 export type Position = [number, number];
 
 export type IndexDocument = {
+    searchGroup?: string;
     url: string;
     title: string;
     content: string;

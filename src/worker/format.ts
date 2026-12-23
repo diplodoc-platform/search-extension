@@ -17,10 +17,14 @@ export function format(
     results: SearchResult[],
     registry: Registry,
     trim: Trimmer,
+    groups?: WorkerConfig['resources']['groups'],
 ): SearchSuggestPageItem[] {
     return results.map((entry) => {
         const doc = registry[entry.ref];
+        const source =
+            doc.searchGroup && groups?.find((group) => group.value === doc.searchGroup)?.title;
         const item = {
+            ...(source && {source}),
             type: 'page',
             link: `${base.replace(/\/?$/, '')}/${entry.ref.replace(/&\/?/, '')}`,
             title: escapeHTML(doc.title),
