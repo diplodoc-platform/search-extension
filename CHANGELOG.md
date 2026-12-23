@@ -1,5 +1,13 @@
 # Changelog
 
+## [3.2.0](https://github.com/diplodoc-platform/search-extension/compare/v3.1.5...v3.2.0) (2026-12-23)
+
+
+### Features
+
+* **search:** return public tags for local guide result cards ([2aafb78](https://github.com/diplodoc-platform/search-extension/commit/2aafb786e2b86c2fa0383848a558f550ffc8d8a8))
+* **search:** scope local matches before ranking and pagination ([029bc29](https://github.com/diplodoc-platform/search-extension/commit/029bc290ba7ee60b1591966e5096a805d36ad121))
+
 ## [3.1.5](https://github.com/diplodoc-platform/search-extension/compare/v3.1.4...v3.1.5) (2026-10-28)
 
 
