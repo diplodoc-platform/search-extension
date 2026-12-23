@@ -104,6 +104,7 @@ self.api = {
                 registry,
                 long,
                 group ? undefined : config.resources.groups,
+                Boolean(config.resources.groups?.length),
             ),
             total,
             tagCounts:

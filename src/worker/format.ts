@@ -18,6 +18,7 @@ export function format(
     registry: Registry,
     trim: Trimmer,
     groups?: WorkerConfig['resources']['groups'],
+    includeTags = false,
 ): SearchSuggestPageItem[] {
     return results.map((entry) => {
         const doc = registry[entry.ref];
@@ -25,6 +26,7 @@ export function format(
             doc.searchGroup && groups?.find((group) => group.value === doc.searchGroup)?.title;
         const item = {
             ...(source && {source}),
+            ...(includeTags && doc.tags?.length && {tags: doc.tags}),
             type: 'page',
             link: `${base.replace(/\/?$/, '')}/${entry.ref.replace(/&\/?/, '')}`,
             title: escapeHTML(doc.title),

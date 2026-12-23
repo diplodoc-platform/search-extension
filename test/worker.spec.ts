@@ -46,7 +46,7 @@ describe('worker search tag counts', () => {
             title: 'Details',
             html: 'Guide',
             searchGroup: 'b',
-            meta: {tags: ['second']},
+            meta: {tags: ['second', '_internal']},
         });
         indexer.add('en', 'other.html', {html: 'Other'});
         indexer.add('en', 'private.html', {
@@ -88,7 +88,7 @@ describe('worker search tag counts', () => {
         expect(scoped).toMatchObject({
             total: 1,
             tagCounts: {second: 1},
-            items: [{link: '/b.html'}],
+            items: [{link: '/b.html', tags: ['second']}],
         });
         expect(scoped.items[0]).not.toHaveProperty('source');
         expect((await api.search('guide', 10, 1, ['first'], 'b')).total).toBe(0);
