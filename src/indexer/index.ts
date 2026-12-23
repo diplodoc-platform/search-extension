@@ -15,6 +15,7 @@ export enum ReleaseFormat {
 }
 
 type DocumentInfo = {
+    searchGroup?: string;
     title: string;
     content: string;
     keywords: string[];
@@ -22,6 +23,7 @@ type DocumentInfo = {
 };
 
 type EntryInfo = {
+    searchGroup?: string;
     title?: string;
     html?: string;
     leading?: boolean;
@@ -45,6 +47,17 @@ export class Indexer {
         return Object.keys(this.indices);
     }
 
+    getGroupIds(lang: string) {
+        const ids = new Set<string>();
+        for (const {searchGroup} of Object.values(this.docs[lang] || {})) {
+            if (searchGroup) {
+                ids.add(searchGroup);
+            }
+        }
+
+        return ids;
+    }
+
     getTags(lang: string) {
         const tags = Object.values(this.docs[lang] || {}).flatMap((document) => document.tags);
 
@@ -60,7 +73,7 @@ export class Indexer {
      *
      * @returns {void}
      */
-    add(lang: string, url: string, data: Pick<EntryInfo, 'title' | 'html' | 'meta' | 'leading'>) {
+    add(lang: string, url: string, data: EntryInfo) {
         if (!this.indices[lang]) {
             this.init(lang);
         }
@@ -76,7 +89,13 @@ export class Indexer {
         const keywords = meta.keywords || [];
         const tags = (meta.tags || []).filter((tag) => !tag.startsWith('_'));
 
-        this.docs[lang][url] = {title, content, keywords, tags};
+        this.docs[lang][url] = {
+            title,
+            content,
+            keywords,
+            tags,
+            ...(data.searchGroup && {searchGroup: data.searchGroup}),
+        };
         this.indices[lang].add({
             ...this.docs[lang][url],
             url,
