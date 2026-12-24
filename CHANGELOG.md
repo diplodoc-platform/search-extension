@@ -1,5 +1,12 @@
 # Changelog
 
+## [3.2.1](https://github.com/diplodoc-platform/search-extension/compare/v3.2.0...v3.2.1) (2026-12-24)
+
+
+### Bug Fixes
+
+* **deps:** Update dev:@diplodoc/components@6.4.0 ([#107](https://github.com/diplodoc-platform/search-extension/issues/107)) ([8cdf276](https://github.com/diplodoc-platform/search-extension/commit/8cdf2764cefe881cffc1292c43aa7a95fcf0954e))
+
 ## [3.2.0](https://github.com/diplodoc-platform/search-extension/compare/v3.1.5...v3.2.0) (2026-12-23)
 
 
